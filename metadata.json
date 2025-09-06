@@ -1,0 +1,5 @@
+{
+  "name": "Tedo's Sports Lounge",
+  "description": "An NFL pick'em application to make weekly game predictions, track leaderboards, and earn Smoove Coins. This is a React conversion and enhancement of the original TSL v3.7.2 embed.",
+  "requestFramePermissions": []
+}

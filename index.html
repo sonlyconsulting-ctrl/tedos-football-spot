@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tedo's Sports Lounge v3.7.1</title>
+  <style>
+    /* 
+     * TSL v3.7.1 Auto - Smoove Spots Brand
+     * Colors: Gold #FFD700, Silver #C0C0C0, Charcoal #121212, Money #B2D8B2
+     * Single-file responsive application with localStorage persistence
+     */
+    
+    :root {
+      --gold: #FFD700;
+      --silver: #C0C0C0;
+      --charcoal: #121212;
+      --dark-navy: #0D131F;
+      --navy: #121A2A;
+      --light-navy: #1A2336;
+      --money: #B2D8B2;
+      --dark-charcoal: #0A0A0A;
+      --light-charcoal: #2A2A2A;
+      --header-height: 60px;
+      --header-height-scrolled: 50px;
+      --transition-speed: 250ms;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background-color: var(--navy);
+      color: var(--silver);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+    
+    /* Header & Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--dark-navy);
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .brand-mark {
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 1.25rem;
+      width: 45px;
+      height: 45px;
+      background-color: var(--navy);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .brand-name {
+      color: white;
+      font-size: 1.125rem;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+    
+    .brand-tagline {
+      font-size: 0.75rem;
+      color: var(--silver);
+    }
+    
+    nav {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      justify-content: center;
+      padding: 0 16px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 8px;
+    }
+    
+    nav a {
+      color: var(--silver);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      transition: background-color 0.2s, color 0.2s;
+      font-weight: 500;
+      display: block;
+    }
+    
+    nav a:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    nav a.active {
+      background-color: var(--gold);
+      color: var(--charcoal);
+      font-weight: bold;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logout-btn {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    
+    .logout-btn:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .user-email {
+      font-size: 0.875rem;
+      color: var(--silver);
+      text-align: right;
+    }
+    
+    /* Main Content */
+    .container {
+      max-width: 1200px;
+      margin: 76px auto 0;
+      padding: 20px 16px;
+      min-height: calc(100vh - var(--header-height));
+    }
+    
+    section {
+      display: none;
+    }
+    
+    section.active {
+      display: block;
+    }
+    
+    /* Lounge Section */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+    }
+    
+    .cta-button:focus {
+      outline: 3px solid rgba(255, 215, 0, 0.5);
+    }
+    
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    .cta-button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .cta-primary {
+      background-color: var(--gold);
+      color: var(--charcoal);
+    }
+    
+    .cta-secondary {
+      background-color: var(--light-navy);
+      color: var(--silver);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .card {
+      background-color: var(--light-navy);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s, box-shadow 0.3s;
+      height: 100%;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    
+    .card-title {
+      color: var(--gold);
+      margin-bottom: 16px;
+      font-size: 1.25rem;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+      padding-bottom: 8px;
+    }
+    
+    .card-content {
+      margin-bottom: 16px;
+    }
+    
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    /* Leaderboard styling */
+    .podium {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    
+    .podium-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 80px;
+    }
+    
+    .podium-position {
+      width: 100%;
+      text-align: center;
+      font-weight: bold;
+      color: var(--charcoal);
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+    
+    .position-1 {
+      background-color: var(--gold);
+      height: 100px;
+    }
+    
+    .position-2 {
+      background-color: var(--silver);
+      height: 80px;
+    }
+    
+    .position-3 {
+      background-color: #CD7F32; /* Bronze */
+      height: 60px;
+    }
+    
+    .podium-name {
+      margin-top: 8px;
+      text-align: center;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .podium-score {
+      font-size: 0.875rem;
+    }
+    
+    .progress-container {
+      width: 100%;
+      background-color: var(--dark-navy);
+      border-radius: 8px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 16px;
+      background-color: var(--gold);
+      width: 0;
+      transition: width 1s ease;
+    }
+    
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      margin-top: 4px;
+    }
+    
+    /* Full leaderboard styling */
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    
+    .leaderboard-table th, .leaderboard-table td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--light-charcoal);
+    }
+    
+    .leaderboard-table th {
+      color: var(--gold);
+    }
+    
+    .leaderboard-table tr:hover {
+      background-color: rgba(255, 215, 0, 0.1);
+    }
+    
+    /* Picks Section */
+    .picks-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .back-link {
+      color: var(--silver);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+    
+    .back-link:hover {
+      background-color: var(--light-navy);
+    }
+    
+    .week-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .week-button {
+      background-color: var(--light-navy);
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      color: var(--silver);
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    
+    .week-button:hover {
+      background-color: rgba(255, 215, 0, 0.2);
+    }
+    
+    .week-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .games-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .game-day-header {
+      background-color: var(--dark-navy);
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-top: 20px;
+      margin-bottom: 12px;
+      color: var(--gold);
+      font-weight: bold;
+    }
+    
+    .game-card {
+      background-color: var(--light-navy);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    
+    .game-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+    }
+    
+    .game-kickoff {
+      color: var(--gold);
+    }
+    
+    .game-status {
+      font-weight: bold;
+    }
+    
+    .game-teams {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .team-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .team-name {
+      text-decoration: none;
+      color: var(--silver);
+      transition: color 0.2s;
+      font-weight: 500;
+    }
+    
+    .team-name:hover {
+      color: var(--gold);
+    }
+    
+    .versus {
+      font-weight: bold;
+      color: var(--gold);
+    }
+    
+    .pick-buttons {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .pick-button {
+      flex: 1;
+      padding: 8px 12px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      background-color: var(--navy);
+      color: var(--silver);
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+    
+    .pick-button:hover:not(:disabled) {
+      background-color: rgba(255, 215, 0, 0.2);
+      border-color: var(--gold);
+    }
+    
+    .pick-button.selected {
+      background-color: var(--gold);
+      color: var(--charcoal);
+      font-weight: bold;
+      border-color: var(--gold);
+    }
+    
+    .pick-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* Profile Section */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .profile-form {
+      margin-bottom: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold);
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: var(--navy);
+      color: white;
+      border-radius: 4px;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.3);
+    }
+    
+    .avatar-upload {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .avatar-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background-color: var(--gold);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--silver);
+    }
+    
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .file-upload {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    /* Membership Section */
+    .membership-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin: 32px 0;
+    }
+    
+    .membership-card {
+      background-color: var(--light-navy);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s;
+    }
+    
+    .membership-card:hover {
+      transform: translateY(-8px);
+    }
+    
+    .membership-name {
+      color: var(--gold);
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    
+    .membership-price {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+    
+    .membership-free {
+      color: var(--money);
+    }
+    
+    .membership-premium {
+      color: var(--gold);
+    }
+    
+    .membership-features {
+      list-style: none;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    
+    .membership-features li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(192, 192, 192, 0.2);
+    }
+    
+    .membership-features li:before {
+      content: "✓";
+      color: var(--gold);
+      margin-right: 8px;
+      font-weight: bold;
+    }
+    
+    .upgrade-button {
+      background-color: var(--gold);
+      color: var(--charcoal);
+      font-weight: bold;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: auto;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .upgrade-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Rules/Downloads Sections */
+    .pdf-embed {
+      width: 100%;
+      height: 600px;
+      border: none;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    
+    .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--light-navy);
+      color: var(--silver);
+      padding: 10px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      margin-bottom: 16px;
+      transition: background-color 0.2s;
+    }
+    
+    .download-link:hover {
+      background-color: rgba(255, 215, 0, 0.2);
+    }
+    
+    /* Coins Section */
+    .coin-balance {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background-color: rgba(255, 215, 0, 0.1);
+      border-radius: 8px;
+      border-left: 4px solid var(--gold);
+    }
+    
+    .coin-icon {
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+    
+    .coin-amount {
+      font-size: 1.75rem;
+      font-weight: bold;
+    }
+    
+    .coin-ledger {
+      max-height: 300px;
+      overflow-y: auto;
+      background-color: var(--light-navy);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    
+    .coin-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(192, 192, 192, 0.2);
+    }
+    
+    .coin-date {
+      color: var(--silver);
+      font-size: 0.875rem;
+    }
+    
+    .coin-transaction {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .coin-value {
+      font-weight: bold;
+      color: var(--money);
+    }
+    
+    /* Feedback Section */
+    .feedback-section {
+      padding: 30px;
+      max-width: 900px;
+      margin: 0 auto;
+      background-color: var(--navy);
+      border-radius: 8px;
+    }
+    
+    .feedback-intro {
+      margin-bottom: 30px;
+      color: var(--silver);
+    }
+    
+    .feedback-categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+    
+    .feedback-category {
+      margin-bottom: 20px;
+    }
+    
+    .star-rating {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    
+    .star {
+      color: rgba(255, 215, 0, 0.3);
+      font-size: 24px;
+      cursor: pointer;
+    }
+    
+    .star.selected {
+      color: var(--gold);
+    }
+    
+    .feedback-comments {
+      margin-top: 30px;
+    }
+    
+    .feedback-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: var(--dark-navy);
+      color: white;
+      border-radius: 4px;
+      resize: vertical;
+      margin-top: 10px;
+    }
+    
+    .feedback-submit {
+      display: inline-block;
+      background-color: var(--gold);
+      color: var(--charcoal);
+      font-weight: bold;
+      padding: 12px 32px;
+      border: none;
+      border-radius: 6px;
+      margin-top: 20px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .feedback-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* PDF Viewer */
+    .pdf-viewer {
+      width: 100%;
+      height: 600px;
+      margin: 20px 0;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .pdf-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    
+    .pdf-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    
+    .pdf-button {
+      background-color: var(--gold);
+      color: var(--charcoal);
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s;
+    }
+    
+    .modal-backdrop.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal {
+      background-color: var(--navy);
+      border-radius: 8px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      transform: translateY(20px);
+      transition: transform 0.3s;
+    }
+    
+    .modal-backdrop.show .modal {
+      transform: translateY(0);
+    }
+    
+    .modal-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-title {
+      color: var(--gold);
+      font-size: 1.25rem;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--silver);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    
+    .modal-body {
+      padding: 24px;
+    }
+    
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .feedback-categories {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      nav {
+        overflow-x: auto;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+      }
+      
+      .user-info {
+        display: none;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .podium {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .podium-item {
+        width: 100%;
+        max-width: 200px;
+        margin-bottom: 16px;
+      }
+      
+      .position-1, .position-2, .position-3 {
+        height: 60px;
+      }
+      
+      .pick-buttons {
+        flex-direction: column;
+      }
+      
+      .card-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .card-footer a, .card-footer button {
+        width: 100%;
+        text-align: center;
+      }
+      
+      .brand-tagline {
+        display: none;
+      }
+      
+      .container {
+        padding: 20px 10px;
+      }
+    }
+    
+    @media (min-width: 481px) and (max-width: 899px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .profile-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (min-width: 900px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .container {
+        padding: 30px;
+      }
+    }
+
+    /* Utility classes */
+    .mt-2 {
+      margin-top: 16px;
+    }
+    
+    .mb-2 {
+      margin-bottom: 16px;
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .text-gold {
+      color: var(--gold);
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">TSL</div>
+      <div class="brand-text">
+        <div class="brand-name">Tedo's Sports Lounge</div>
+        <div class="brand-tagline">Smoove Spot: NFL & NCAA Football</div>
+      </div>
+    </div>
+    <nav>
+      <ul id="nav-tabs">
+        <li><a href="#" data-section="hub" class="active">Lounge</a></li>
+        <li><a href="#" data-section="picks-nfl">Picks • NFL</a></li>
+        <li><a href="#" data-section="profile">Profile</a></li>
+        <li><a href="#" data-section="feedback">Tester Feedback</a></li>
+        <li><a href="#" data-section="membership">Membership</a></li>
+        <li><a href="#" data-section="rules">Rules</a></li>
+        <li><a href="#" data-section="investor">Investor</a></li>
+      </ul>
+    </nav>
+    <div class="user-info">
+      <div class="user-email" id="user-email">sonlyconsulting@gmail.com</div>
+      <button class="logout-btn" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Lounge Section -->
+    <section id="hub" class="active">
+      <h1 class="text-gold mb-2">Welcome to Tedo's Sports Lounge</h1>
+      
+      <div class="hero">
+        <button class="cta-button cta-primary" id="make-picks-button">
+          <span>Make Your Picks (NFL)</span>
+        </button>
+        <button class="cta-button cta-secondary" id="feedback-button">
+          <span>Tester Feedback</span>
+        </button>
+      </div>
+      
+      <div class="cards-grid">
+        <div class="card">
+          <h2 class="card-title">This Week's Vibe</h2>
+          <div class="card-content" id="leaderboard-preview">
+            <div class="podium">
+              <div class="podium-item">
+                <div class="podium-position position-2">2</div>
+                <div class="podium-name">--</div>
+                <div class="podium-score">--</div>
+              </div>
+              <div class="podium-item">
+                <div class="podium-position position-1">1</div>
+                <div class="podium-name">--</div>
+                <div class="podium-score">--</div>
+              </div>
+              <div class="podium-item">
+                <div class="podium-position position-3">3</div>
+                <div class="podium-name">--</div>
+                <div class="podium-score">--</div>
+              </div>
+            </div>
+            
+            <div id="your-progress">
+              <h3>Your Progress</h3>
+              <div class="progress-container">
+                <div class="progress-bar" id="user-progress-bar" style="width: 0%;"></div>
+              </div>
+              <div class="progress-info">
+                <div id="user-stats">0 correct / 0 picks</div>
+                <div id="user-rank">Rank: --</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="cta-button cta-secondary" id="view-leaderboard-button">
+              Full Leaderboard
+            </button>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h2 class="card-title">The Vibe Is Back!</h2>
+          <div class="card-content" id="weekly-column">
+            <p>Alright, alright—strap up. The season's humming and the rhythm is ruthless. Pads pop, crowds roar, and the field's a stage for cold-blooded brilliance. We talkin' trenches rumbling, sideline swagger, and underdogs kickin' down prime-time doors. New week, new legend—lock your pick, talk your talk, and let the scoreboard sing.</p>
+          </div>
+          <div class="card-footer">
+            <button class="cta-button cta-secondary make-picks-btn">
+              Make Your Picks
+            </button>
+            <button class="cta-button cta-secondary feedback-btn">
+              Give Feedback
+            </button>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h2 class="card-title">Latest Podcast</h2>
+          <div class="card-content">
+            <div id="youtube-container">
+              <iframe width="100%" height="180" src="https://www.youtube.com/embed/IFae8VYvT3I" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="https://www.youtube.com/watch?v=IFae8VYvT3I" target="_blank" rel="noopener" class="cta-button cta-secondary">
+              Watch on YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- NFL Picks Section -->
+    <section id="picks-nfl">
+      <div class="picks-header">
+        <button class="back-link" id="back-to-lounge">
+          ← Back to Lounge
+        </button>
+        <div class="week-selector">
+          <button id="prev-week" class="week-button">
+            ← Prev
+          </button>
+          <span id="current-week">Week 1</span>
+          <button id="next-week" class="week-button">
+            Next →
+          </button>
+        </div>
+      </div>
+      
+      <h1 class="text-gold mb-2">NFL Picks</h1>
+      
+      <div id="games-container" class="games-container">
+        <div class="text-center" style="padding: 40px 0;">
+          <p>Loading games...</p>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Profile Section -->
+    <section id="profile">
+      <h1 class="text-gold mb-2">Profile</h1>
+      
+      <div class="profile-grid">
+        <div class="card">
+          <h2 class="card-title">Account Settings</h2>
+          <form id="profile-form" class="profile-form">
+            <div class="form-group">
+              <label for="display-name">Display Name</label>
+              <input type="text" id="display-name" class="form-control" placeholder="Your display name">
+            </div>
+            
+            <div class="form-group">
+              <label for="timezone">Timezone</label>
+              <select id="timezone" class="form-control">
+                <option value="ET">Eastern Time (ET)</option>
+                <option value="local">Device Local Time</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>Avatar</label>
+              <div class="avatar-upload">
+                <div class="avatar-preview" id="avatar-preview">
+                  <div class="avatar-fallback">T</div>
+                </div>
+                <div class="file-upload">
+                  <input type="file" id="avatar-upload" accept="image/*" class="form-control">
+                  <small>JPG, PNG or GIF, max 2MB</small>
+                </div>
+              </div>
+            </div>
+            
+            <button type="submit" class="cta-button cta-primary" style="width: 100%;">
+              Save Changes
+            </button>
+          </form>
+        </div>
+        
+        <div class="card">
+          <h2 class="card-title">Membership Summary</h2>
+          <div class="card-content">
+            <p>Current Plan: <span id="current-plan" class="text-gold">Free Insider</span></p>
+            <p>Status: <span id="membership-status">Active</span></p>
+            
+            <div class="mt-2">
+              <button id="manage-membership-button" class="cta-button cta-secondary" style="width: 100%;">
+                Manage Membership
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h2 class="card-title">Smoove Coins</h2>
+          <div class="card-content">
+            <div class="coin-balance">
+              <div class="coin-icon">🪙</div>
+              <div>
+                <div class="coin-amount" id="coin-balance">0</div>
+                <div>Smoove Coins</div>
+              </div>
+            </div>
+            
+            <h3>Coin Ledger</h3>
+            <div class="coin-ledger" id="coin-ledger">
+              <div class="text-center" style="padding: 20px 0;">
+                <p>No transactions yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h2 class="card-title">Downloads</h2>
+          <div class="card-content">
+            <div class="mb-2">
+              <h3>Official Rules</h3>
+              <button class="cta-button cta-secondary view-pdf-btn" data-pdf="rules">
+                View Official Rules
+              </button>
+              <a href="[[WIX_RULES_PDF_URL]]" download class="download-link">
+                Download PDF
+              </a>
+            </div>
+            
+            <div class="mb-2">
+              <h3>Smoove Coins Whitepaper</h3>
+              <button class="cta-button cta-secondary view-pdf-btn" data-pdf="coins">
+                View Whitepaper
+              </button>
+              <a href="[[WIX_COINS_PDF_URL]]" download class="download-link">
+                Download PDF
+              </a>
+            </div>
+            
+            <div class="mb-2">
+              <h3>Investor Packet</h3>
+              <button class="cta-button cta-secondary view-pdf-btn" data-pdf="investor">
+                View Investor Packet
+              </button>
+              <a href="[[WIX_INVESTOR_PDF_URL]]" download class="download-link">
+                Download PDF
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback Section -->
+    <section id="feedback">
+      <h1 class="text-gold mb-2">Tester Feedback</h1>
+      
+      <div class="feedback-section">
+        <p class="feedback-intro">Your input is vital for improving the lounge. Please rate the following features and provide your thoughts.</p>
+        
+        <div class="feedback-categories">
+          <div class="feedback-category">
+            <div class="category-title">Overall layout and design</div>
+            <div class="star-rating" data-category="layout">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+          </div>
+          
+          <div class="feedback-category">
+            <div class="category-title">Ease of making picks (NFL & NCAA)</div>
+            <div class="star-rating" data-category="picks">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+          </div>
+          
+          <div class="feedback-category">
+            <div class="category-title">Leaderboard functionality</div>
+            <div class="star-rating" data-category="leaderboard">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+          </div>
+          
+          <div class="feedback-category">
+            <div class="category-title">Profile management</div>
+            <div class="star-rating" data-category="profile">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+          </div>
+          
+          <div class="feedback-category">
+            <div class="category-title">AI Live Score Updates</div>
+            <div class="star-rating" data-category="scores">
+              <span class="star" data-value="1">★</span>
+              <span class="star" data-value="2">★</span>
+              <span class="star" data-value="3">★</span>
+              <span class="star" data-value="4">★</span>
+              <span class="star" data-value="5">★</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="feedback-comments">
+          <div class="comments-title">Comments, Bugs, or Suggestions</div>
+          <textarea class="feedback-textarea" id="feedback-text" placeholder="Please be as detailed as possible. If reporting a bug, describe the steps to reproduce it."></textarea>
+        </div>
+        
+        <button class="feedback-submit" id="submit-feedback-btn">Submit Feedback</button>
+      </div>
+    </section>
+    
+    <!-- Membership Section -->
+    <section id="membership">
+      <h1 class="text-gold mb-2">Membership Options</h1>
+      
+      <div class="membership-options">
+        <div class="membership-card">
+          <h2 class="membership-name">Free Insider</h2>
+          <div class="membership-price membership-free">$0</div>
+          
+          <ul class="membership-features">
+            <li>Make picks for all games</li>
+            <li>View leaderboards</li>
+            <li>Earn 1 Smoove Coin per pick</li>
+            <li>Basic analytics</li>
+          </ul>
+          
+          <div id="current-tier-indicator" class="text-gold">Your Current Tier</div>
+        </div>
+        
+        <div class="membership-card">
+          <h2 class="membership-name">Lounge Pass</h2>
+          <div class="membership-price membership-premium">$7.99/mo</div>
+          
+          <ul class="membership-features">
+            <li>All Free Insider features</li>
+            <li>Earn 2x Smoove Coins</li>
+            <li>Advanced pick analytics</li>
+            <li>Exclusive content access</li>
+            <li>Premium leaderboard badge</li>
+          </ul>
+          
+          <a href="[[WIX_PLANS_URL]]" target="_blank" class="upgrade-button">
+            Upgrade on Wix
+          </a>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Rules Section -->
+    <section id="rules">
+      <h1 class="text-gold mb-2">Official Rules</h1>
+      
+      <div class="card mb-2">
+        <div class="card-content">
+          <p>Tedo's Sports Lounge (TSL) is a free-to-play competition platform where users can test their sports prediction skills against friends and fellow fans.</p>
+          
+          <h3 class="mt-2">Basic Rules:</h3>
+          <ol>
+            <li>Select the team you believe will win each match-up.</li>
+            <li>Make picks before kickoff - all picks lock at game time.</li>
+            <li>Earn 1 point for each correct pick.</li>
+            <li>Earn Smoove Coins with every pick you make.</li>
+            <li>Weekly winners appear on the Leaderboard.</li>
+          </ol>
+          
+          <h3 class="mt-2">Coins & Rewards:</h3>
+          <p>Free Insiders earn 1 Smoove Coin per pick.</p>
+          <p>Lounge Pass members earn 2 Smoove Coins per pick.</p>
+          <p>Coins can be redeemed for digital rewards and exclusive content.</p>
+          
+          <div class="mt-2">
+            <button class="cta-button cta-secondary view-pdf-btn" data-pdf="rules">
+              View/Download Official Rules
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Investor Section -->
+    <section id="investor">
+      <h1 class="text-gold mb-2">Investor Information</h1>
+      
+      <div class="card mb-2">
+        <div class="card-content">
+          <h2>Executive Summary</h2>
+          <p>Tedo's Sports Lounge (TSL) is revolutionizing the sports engagement landscape with an innovative, non-gambling approach to fan participation. Our platform combines cutting-edge technology with a vibrant community experience, creating multiple revenue streams while establishing a unique position in the sports entertainment market.</p>
+          
+          <p>TSL offers a compelling investment opportunity with robust growth potential, a clearly defined monetization strategy, and a passionate user base. Our proprietary Smoove Coins ecosystem creates a sustainable engagement model that differentiates us from traditional sports prediction platforms.</p>
+          
+          <div class="pdf-viewer mt-2 mb-2">
+            <iframe id="investor-pdf-frame" class="pdf-frame" src=""></iframe>
+            <div class="pdf-controls">
+              <a href="[[WIX_INVESTOR_PDF_URL]]" download class="pdf-button">
+                Download PDF
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+  <!-- PDF Viewer Modal -->
+  <div id="pdf-modal" class="modal-backdrop">
+    <div class="modal" style="max-width: 900px; width: 95%; height: 90vh;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="pdf-modal-title">View PDF</h2>
+        <button id="pdf-modal-close" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 0; height: calc(90vh - 120px);">
+        <iframe id="pdf-modal-frame" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+      <div class="modal-footer">
+        <a id="pdf-download-link" href="#" download class="cta-button cta-primary">Download PDF</a>
+        <button id="pdf-modal-close-btn" class="cta-button cta-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toast Notification -->
+  <div id="toast" style="position: fixed; bottom: 20px; right: 20px; background: var(--dark-navy); color: var(--silver); padding: 12px 20px; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; transform: translateY(100px); opacity: 0; transition: transform 0.3s, opacity 0.3s;"></div>
+
+  <script>
+    // Constants
+    const YT_DEFAULT = 'https://youtu.be/IFae8VYvT3I';
+    const SUPPORT_EMAIL = 'sonlyconsulting@gmail.com';
+    const PDF_RULES_URL = '[[WIX_RULES_PDF_URL]]';
+    const PDF_COINS_URL = '[[WIX_COINS_PDF_URL]]';
+    const PDF_INVEST_URL = '[[WIX_INVESTOR_PDF_URL]]';
+    const TEAM_LINKS = {
+      "Arizona Cardinals": "https://www.azcardinals.com/",
+      "Atlanta Falcons": "https://www.atlantafalcons.com/",
+      "Baltimore Ravens": "https://www.baltimoreravens.com/",
+      "Buffalo Bills": "https://www.buffalobills.com/",
+      "Carolina Panthers": "https://www.panthers.com/",
+      "Chicago Bears": "https://www.chicagobears.com/",
+      "Cincinnati Bengals": "https://www.bengals.com/",
+      "Cleveland Browns": "https://www.clevelandbrowns.com/",
+      "Dallas Cowboys": "https://www.dallascowboys.com/",
+      "Denver Broncos": "https://www.denverbroncos.com/",
+      "Detroit Lions": "https://www.detroitlions.com/",
+      "Green Bay Packers": "https://www.packers.com/",
+      "Houston Texans": "https://www.houstontexans.com/",
+      "Indianapolis Colts": "https://www.colts.com/",
+      "Jacksonville Jaguars": "https://www.jaguars.com/",
+      "Kansas City Chiefs": "https://www.chiefs.com/",
+      "Las Vegas Raiders": "https://www.raiders.com/",
+      "Los Angeles Chargers": "https://www.chargers.com/",
+      "Los Angeles Rams": "https://www.therams.com/",
+      "Miami Dolphins": "https://www.miamidolphins.com/",
+      "Minnesota Vikings": "https://www.vikings.com/",
+      "New England Patriots": "https://www.patriots.com/",
+      "New Orleans Saints": "https://www.neworleanssaints.com/",
+      "New York Giants": "https://www.giants.com/",
+      "New York Jets": "https://www.newyorkjets.com/",
+      "Philadelphia Eagles": "https://www.philadelphiaeagles.com/",
+      "Pittsburgh Steelers": "https://www.steelers.com/",
+      "San Francisco 49ers": "https://www.49ers.com/",
+      "Seattle Seahawks": "https://www.seahawks.com/",
+      "Tampa Bay Buccaneers": "https://www.buccaneers.com/",
+      "Tennessee Titans": "https://www.tennesseetitans.com/",
+      "Washington Commanders": "https://www.commanders.com/"
+    };
+    
+    // Feature flags
+    const FEATURES = {
+      NCAA: false  // Keep NCAA code paths but hide UI
+    };
+    
+    // LocalStorage DB namespace
+    const DB_NAMESPACE = 'smoove-spot-db-v37';
+    
+    // NFL Games Data - Full 2025 Season (week 1 example)
+    const nflGames = [
+      // Week 1
+      {
+        id: 'DAL-PHI-20250904',
+        homeTeam: 'Philadelphia Eagles',
+        awayTeam: 'Dallas Cowboys',
+        kickoff: new Date('2025-09-04T20:20:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Thursday',
+        season: '2025'
+      },
+      {
+        id: 'GB-CHI-20250905',
+        homeTeam: 'Chicago Bears',
+        awayTeam: 'Green Bay Packers',
+        kickoff: new Date('2025-09-05T20:15:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Friday',
+        season: '2025'
+      },
+      {
+        id: 'BAL-KC-20250905',
+        homeTeam: 'Kansas City Chiefs',
+        awayTeam: 'Baltimore Ravens',
+        kickoff: new Date('2025-09-05T20:20:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Friday',
+        season: '2025'
+      },
+      {
+        id: 'PIT-ATL-20250908',
+        homeTeam: 'Atlanta Falcons',
+        awayTeam: 'Pittsburgh Steelers',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'ARI-BUF-20250908',
+        homeTeam: 'Buffalo Bills',
+        awayTeam: 'Arizona Cardinals',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'TEN-CHI-20250908',
+        homeTeam: 'Chicago Bears',
+        awayTeam: 'Tennessee Titans',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'NE-CIN-20250908',
+        homeTeam: 'Cincinnati Bengals',
+        awayTeam: 'New England Patriots',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'HOU-IND-20250908',
+        homeTeam: 'Indianapolis Colts',
+        awayTeam: 'Houston Texans',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'JAX-MIA-20250908',
+        homeTeam: 'Miami Dolphins',
+        awayTeam: 'Jacksonville Jaguars',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'CAR-NO-20250908',
+        homeTeam: 'New Orleans Saints',
+        awayTeam: 'Carolina Panthers',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'MIN-NYG-20250908',
+        homeTeam: 'New York Giants',
+        awayTeam: 'Minnesota Vikings',
+        kickoff: new Date('2025-09-08T13:00:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'LV-LAC-20250908',
+        homeTeam: 'Los Angeles Chargers',
+        awayTeam: 'Las Vegas Raiders',
+        kickoff: new Date('2025-09-08T16:05:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'DEN-TB-20250908',
+        homeTeam: 'Tampa Bay Buccaneers',
+        awayTeam: 'Denver Broncos',
+        kickoff: new Date('2025-09-08T16:05:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'DAL-CLE-20250908',
+        homeTeam: 'Cleveland Browns',
+        awayTeam: 'Dallas Cowboys',
+        kickoff: new Date('2025-09-08T16:25:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'WAS-SEA-20250908',
+        homeTeam: 'Seattle Seahawks',
+        awayTeam: 'Washington Commanders',
+        kickoff: new Date('2025-09-08T16:25:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'DET-LAR-20250908',
+        homeTeam: 'Los Angeles Rams',
+        awayTeam: 'Detroit Lions',
+        kickoff: new Date('2025-09-08T20:20:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Sunday',
+        season: '2025'
+      },
+      {
+        id: 'NYJ-SF-20250909',
+        homeTeam: 'San Francisco 49ers',
+        awayTeam: 'New York Jets',
+        kickoff: new Date('2025-09-09T20:15:00'),
+        status: 'UPCOMING',
+        week: 1,
+        day: 'Monday',
+        season: '2025'
+      },
+      // Add more weeks as needed
+    ];
+    
+    // App State
+    let activeUser = null;
+    let lastScrollY = window.scrollY;
+    let currentLeague = 'NFL';
+    let currentSeason = '2025';
+    let currentWeek = 1;
+    let leaderboardData = [];
+    let feedbackRatings = {
+      layout: 0,
+      picks: 0,
+      leaderboard: 0,
+      profile: 0,
+      scores: 0
+    };
+    
+    // Initialize App
+    function initApp() {
+      setupEventListeners();
+      loadUserData();
+      updateUI();
+      setupLeaderboard();
+      setupFeedbackForm();
+      renderGames(); // Load initial games for Week 1
+    }
+    
+    // Event Listeners Setup
+    function setupEventListeners() {
+      // Navigation
+      document.querySelectorAll('#nav-tabs a').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const section = this.getAttribute('data-section');
+          showSection(section);
+        });
+      });
+      
+      // Make Picks buttons
+      document.getElementById('make-picks-button').addEventListener('click', () => showSection('picks-nfl'));
+      document.querySelectorAll('.make-picks-btn').forEach(btn => {
+        btn.addEventListener('click', () => showSection('picks-nfl'));
+      });
+      
+      // Feedback buttons
+      document.getElementById('feedback-button').addEventListener('click', () => showSection('feedback'));
+      document.querySelectorAll('.feedback-btn').forEach(btn => {
+        btn.addEventListener('click', () => showSection('feedback'));
+      });
+      
+      // Back to Lounge button
+      document.getElementById('back-to-lounge').addEventListener('click', () => showSection('hub'));
+      
+      // View Leaderboard button
+      document.getElementById('view-leaderboard-button').addEventListener('click', () => {
+        // Implementation pending
+        showToast('Leaderboard feature coming soon!');
+      });
+      
+      // Manage Membership button
+      document.getElementById('manage-membership-button').addEventListener('click', () => showSection('membership'));
+      
+      // Profile form
+      document.getElementById('profile-form').addEventListener('submit', saveProfileChanges);
+      document.getElementById('avatar-upload').addEventListener('change', handleAvatarUpload);
+      
+      // Week navigation
+      document.getElementById('prev-week').addEventListener('click', () => {
+        if (currentWeek > 1) {
+          currentWeek--;
+          document.getElementById('current-week').textContent = `Week ${currentWeek}`;
+          renderGames();
+        }
+      });
+      
+      document.getElementById('next-week').addEventListener('click', () => {
+        if (currentWeek < 22) { // Super Bowl is week 22
+          currentWeek++;
+          document.getElementById('current-week').textContent = `Week ${currentWeek}`;
+          renderGames();
+        }
+      });
+      
+      // Feedback form
+      document.querySelectorAll('.star-rating .star').forEach(star => {
+        star.addEventListener('click', function() {
+          const category = this.parentElement.getAttribute('data-category');
+          const value = parseInt(this.getAttribute('data-value'));
+          rateCategory(category, value);
+        });
+      });
+      
+      document.getElementById('submit-feedback-btn').addEventListener('click', submitFeedback);
+      
+      // PDF viewer buttons
+      document.querySelectorAll('.view-pdf-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const pdfType = this.getAttribute('data-pdf');
+          openPdfViewer(pdfType);
+        });
+      });
+      
+      // PDF modal close buttons
+      document.getElementById('pdf-modal-close').addEventListener('click', closePdfModal);
+      document.getElementById('pdf-modal-close-btn').addEventListener('click', closePdfModal);
+      
+      // Logout button
+      document.getElementById('logout-btn').addEventListener('click', function() {
+        showToast('Logged out successfully');
+      });
+    }
+    
+    // Load User Data from localStorage
+    function loadUserData() {
+      const activeUserId = localStorage.getItem('smoove-active-user');
+      
+      if (activeUserId) {
+        const db = getLocalDB();
+        activeUser = db.users[activeUserId] || createDefaultUser(activeUserId);
+      } else {
+        // Create a sample user if none exists
+        const userId = 'user_' + Date.now();
+        activeUser = createDefaultUser(userId);
+        localStorage.setItem('smoove-active-user', userId);
+      }
+      
+      // Save updated user to DB
+      saveUserToDB(activeUser);
+    }
+    
+    // Create default user object
+    function createDefaultUser(userId) {
+      return {
+        id: userId,
+        displayName: 'Guest User',
+        timezone: 'ET',
+        avatar: null,
+        membershipTier: 'free',
+        coins: 0,
+        email: 'sonlyconsulting@gmail.com',
+        coinLog: {}
+      };
+    }
+    
+    // Get LocalStorage DB
+    function getLocalDB() {
+      let db = localStorage.getItem(DB_NAMESPACE);
+      
+      if (db) {
+        try {
+          db = JSON.parse(db);
+        } catch (e) {
+          console.error('Failed to parse DB from localStorage', e);
+          db = createDefaultDB();
+        }
+      } else {
+        db = createDefaultDB();
+      }
+      
+      return db;
+    }
+    
+    // Create default DB structure
+    function createDefaultDB() {
+      return {
+        users: {},
+        picks: {
+          NFL: {
+            '2025': {}
+          }
+        },
+        leader: {
+          NFL: {
+            '2025': {}
+          }
+        },
+        settings: {
+          youtubeURL: YT_DEFAULT,
+          weeklyColumn: "Alright, alright—strap up. The season's humming and the rhythm is ruthless. Pads pop, crowds roar, and the field's a stage for cold-blooded brilliance. We talkin' trenches rumbling, sideline swagger, and underdogs kickin' down prime-time doors. New week, new legend—lock your pick, talk your talk, and let the scoreboard sing."
+        },
+        feedback: []
+      };
+    }
+    
+    // Save user to DB
+    function saveUserToDB(user) {
+      const db = getLocalDB();
+      db.users[user.id] = user;
+      localStorage.setItem(DB_NAMESPACE, JSON.stringify(db));
+    }
+    
+    // Update UI with user data
+    function updateUI() {
+      // Update username and avatar
+      document.getElementById('user-email').textContent = activeUser.email || 'sonlyconsulting@gmail.com';
+      updateAvatar(activeUser.avatar);
+      
+      // Update profile form
+      document.getElementById('display-name').value = activeUser.displayName;
+      document.getElementById('timezone').value = activeUser.timezone;
+      
+      // Update membership display
+      document.getElementById('current-plan').textContent = 
+        activeUser.membershipTier === 'premium' ? 'Lounge Pass' : 'Free Insider';
+      
+      // Update coin balance
+      document.getElementById('coin-balance').textContent = activeUser.coins;
+      updateCoinLedger();
+      
+      // Show/hide membership indicator
+      const currentTierIndicator = document.getElementById('current-tier-indicator');
+      if (activeUser.membershipTier === 'premium') {
+        document.querySelectorAll('.membership-card')[0].appendChild(currentTierIndicator);
+        currentTierIndicator.style.display = 'none';
+        document.querySelectorAll('.membership-card')[1].appendChild(currentTierIndicator);
+        currentTierIndicator.style.display = 'block';
+      } else {
+        document.querySelectorAll('.membership-card')[1].appendChild(currentTierIndicator);
+        currentTierIndicator.style.display = 'none';
+        document.querySelectorAll('.membership-card')[0].appendChild(currentTierIndicator);
+        currentTierIndicator.style.display = 'block';
+      }
+      
+      // Update PDF frames
+      document.getElementById('investor-pdf-frame').src = PDF_INVEST_URL;
+    }
+    
+    // Show section
+    function showSection(sectionId) {
+      // Hide all sections
+      document.querySelectorAll('section').forEach(section => {
+        section.classList.remove('active');
+      });
+      
+      // Show selected section
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.classList.add('active');
+      }
+      
+      // Update nav tab active state
+      document.querySelectorAll('#nav-tabs a').forEach(link => {
+        if (link.getAttribute('data-section') === sectionId) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+      
+      // Special case for picks section
+      if (sectionId === 'picks-nfl') {
+        renderGames();
+      }
+      
+      // Scroll to top
+      window.scrollTo(0, 0);
+    }
+    
+    // Update avatar display
+    function updateAvatar(avatarData) {
+      const avatarPreview = document.getElementById('avatar-preview');
+      
+      if (avatarPreview) {
+        if (avatarData) {
+          const img = document.createElement('img');
+          img.src = avatarData;
+          img.alt = 'User avatar';
+          
+          // Remove fallback and append image
+          const fallback = avatarPreview.querySelector('.avatar-fallback');
+          if (fallback) {
+            avatarPreview.removeChild(fallback);
+          }
+          
+          // Remove any existing image
+          const existingImg = avatarPreview.querySelector('img');
+          if (existingImg) {
+            avatarPreview.removeChild(existingImg);
+          }
+          
+          avatarPreview.appendChild(img);
+        } else {
+          // Ensure fallback is present if no avatar
+          let fallback = avatarPreview.querySelector('.avatar-fallback');
+          if (!fallback) {
+            fallback = document.createElement('div');
+            fallback.className = 'avatar-fallback';
+            fallback.textContent = activeUser.displayName.charAt(0).toUpperCase();
+            
+            // Remove any existing image
+            const existingImg = avatarPreview.querySelector('img');
+            if (existingImg) {
+              avatarPreview.removeChild(existingImg);
+            }
+            
+            avatarPreview.appendChild(fallback);
+          }
+        }
+      }
+    }
+    
+    // Handle avatar upload
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // Update preview
+        updateAvatar(e.target.result);
+        
+        // Store avatar data for saving later
+        activeUser.tempAvatar = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    
+    // Save profile changes
+    function saveProfileChanges(event) {
+      event.preventDefault();
+      
+      // Get form values
+      activeUser.displayName = document.getElementById('display-name').value;
+      activeUser.timezone = document.getElementById('timezone').value;
+      
+      // Set avatar if uploaded
+      if (activeUser.tempAvatar) {
+        activeUser.avatar = activeUser.tempAvatar;
+        delete activeUser.tempAvatar;
+      }
+      
+      // Save to DB
+      saveUserToDB(activeUser);
+      
+      // Update UI
+      updateUI();
+      
+      // Show success message
+      showToast('Profile updated successfully');
+    }
+    
+    // Update Coin Ledger
+    function updateCoinLedger() {
+      const ledgerContainer = document.getElementById('coin-ledger');
+      const coinLog = activeUser.coinLog || {};
+      
+      // Clear container
+      ledgerContainer.innerHTML = '';
+      
+      // Check if there are any transactions
+      const transactions = [];
+      
+      // Extract transactions from coinLog
+      Object.keys(coinLog).forEach(key => {
+        if (coinLog[key] && coinLog[key].games) {
+          Object.keys(coinLog[key].games).forEach(gameId => {
+            transactions.push({
+              date: new Date(coinLog[key].timestamp || Date.now()),
+              description: `Game Pick`,
+              amount: activeUser.membershipTier === 'premium' ? 2 : 1
+            });
+          });
+        }
+      });
+      
+      // Sort transactions by date (newest first)
+      transactions.sort((a, b) => b.date - a.date);
+      
+      if (transactions.length === 0) {
+        ledgerContainer.innerHTML = `
+          <div class="text-center" style="padding: 20px 0;">
+            <p>No transactions yet.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      // Populate ledger
+      transactions.forEach(transaction => {
+        const coinItem = document.createElement('div');
+        coinItem.className = 'coin-item';
+        
+        const dateString = transaction.date.toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+        
+        coinItem.innerHTML = `
+          <span class="coin-date">${dateString}</span>
+          <span class="coin-transaction">
+            <span>${transaction.description}</span>
+            <span class="coin-value">+${transaction.amount}</span>
+          </span>
+        `;
+        
+        ledgerContainer.appendChild(coinItem);
+      });
+    }
+    
+    // Leaderboard Setup
+    function setupLeaderboard() {
+      updateLeaderboard();
+      updateLeaderboardPreview();
+    }
+    
+    // Update Leaderboard
+    function updateLeaderboard() {
+      // Simulate leaderboard data for demo
+      leaderboardData = [
+        {
+          userId: activeUser.id,
+          displayName: activeUser.displayName,
+          wins: 3,
+          games: 5,
+          pct: 0.6,
+          points: 3,
+          tier: activeUser.membershipTier,
+          timestamp: Date.now()
+        },
+        {
+          userId: 'user_1',
+          displayName: 'John Doe',
+          wins: 4,
+          games: 5,
+          pct: 0.8,
+          points: 4,
+          tier: 'premium',
+          timestamp: Date.now() - 1000
+        },
+        {
+          userId: 'user_2',
+          displayName: 'Jane Smith',
+          wins: 5,
+          games: 5,
+          pct: 1.0,
+          points: 5,
+          tier: 'free',
+          timestamp: Date.now() - 2000
+        }
+      ];
+      
+      // Sort leaderboard
+      leaderboardData.sort((a, b) => {
+        // Sort by points (descending)
+        if (b.points !== a.points) {
+          return b.points - a.points;
+        }
+        // Then by percentage (descending)
+        if (b.pct !== a.pct) {
+          return b.pct - a.pct;
+        }
+        // Then by submission time (earliest first)
+        return a.timestamp - b.timestamp;
+      });
+    }
+    
+    // Update Leaderboard Preview (in Lounge)
+    function updateLeaderboardPreview() {
+      const podiumNames = document.querySelectorAll('.podium-name');
+      const podiumScores = document.querySelectorAll('.podium-score');
+      
+      // Update top 3 if available
+      for (let i = 0; i < 3; i++) {
+        if (leaderboardData[i]) {
+          podiumNames[i].textContent = leaderboardData[i].displayName;
+          podiumScores[i].textContent = `${leaderboardData[i].wins} pts`;
+        } else {
+          podiumNames[i].textContent = '--';
+          podiumScores[i].textContent = '--';
+        }
+      }
+      
+      // Update user progress
+      const userIdx = leaderboardData.findIndex(data => data.userId === activeUser.id);
+      const progressBar = document.getElementById('user-progress-bar');
+      const userStats = document.getElementById('user-stats');
+      const userRank = document.getElementById('user-rank');
+      
+      if (userIdx >= 0) {
+        const userData = leaderboardData[userIdx];
+        
+        // Calculate progress as percentage of top score
+        const topScore = leaderboardData[0]?.wins || 1;
+        const progressPct = Math.min(100, (userData.wins / topScore) * 100);
+        
+        progressBar.style.width = `${progressPct}%`;
+        userStats.textContent = `${userData.wins} correct / ${userData.games} picks`;
+        userRank.textContent = `Rank: ${userIdx + 1}`;
+      } else {
+        progressBar.style.width = '0%';
+        userStats.textContent = '0 correct / 0 picks';
+        userRank.textContent = 'Rank: --';
+      }
+    }
+
+    // Function to get day order for sorting
+    function getDayOrder(day) {
+      const dayOrder = {
+        'Thursday': 0,
+        'Friday': 1,
+        'Saturday': 2,
+        'Sunday': 3,
+        'Monday': 4,
+        'Tuesday': 5,
+        'Wednesday': 6
+      };
+      return dayOrder[day] || 0;
+    }
+    
+    // Render NFL Games
+    function renderGames() {
+      // Filter games for current week
+      const weekGames = nflGames.filter(game => game.week === currentWeek);
+      
+      // Clear container
+      const gamesContainer = document.getElementById('games-container');
+      gamesContainer.innerHTML = '';
+      
+      // Check if there are any games this week
+      if (weekGames.length === 0) {
+        gamesContainer.innerHTML = `
+          <div class="text-center" style="padding: 40px 0;">
+            <p>No games scheduled for Week ${currentWeek}.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      // Sort games by day (Thursday through Monday), then by time
+      weekGames.sort((a, b) => {
+        const dayOrderA = getDayOrder(a.day);
+        const dayOrderB = getDayOrder(b.day);
+        
+        if (dayOrderA !== dayOrderB) {
+          return dayOrderA - dayOrderB;
+        }
+        
+        return new Date(a.kickoff) - new Date(b.kickoff);
+      });
+      
+      // Group games by day
+      const gamesByDay = {};
+      weekGames.forEach(game => {
+        if (!gamesByDay[game.day]) {
+          gamesByDay[game.day] = [];
+        }
+        gamesByDay[game.day].push(game);
+      });
+      
+      // Get day order (Thursday through Monday)
+      const dayOrder = ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'];
+      
+      // Get user picks for current week
+      const userPicks = getUserPicks();
+      
+      // Render games by day
+      dayOrder.forEach(day => {
+        if (gamesByDay[day] && gamesByDay[day].length > 0) {
+          // Add day header
+          const dayDate = new Date(gamesByDay[day][0].kickoff);
+          const formattedDate = dayDate.toLocaleDateString('en-US', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric'
+          });
+          
+          const dayHeader = document.createElement('div');
+          dayHeader.className = 'game-day-header';
+          dayHeader.textContent = formattedDate;
+          gamesContainer.appendChild(dayHeader);
+          
+          // Sort games within day by time
+          gamesByDay[day].sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
+          
+          // Render each game
+          gamesByDay[day].forEach(game => {
+            renderGameCard(game, userPicks);
+          });
+        }
+      });
+    }
+    
+    // Render a single game card
+    function renderGameCard(game, userPicks) {
+      const gamesContainer = document.getElementById('games-container');
+      const gameCard = document.createElement('div');
+      gameCard.className = 'game-card';
+      
+      // Format kickoff time based on user timezone
+      const kickoffTime = formatKickoffTime(game.kickoff);
+      
+      // Check if game is locked (kickoff time passed)
+      const now = new Date();
+      const isLocked = now >= game.kickoff || game.status !== 'UPCOMING';
+      
+      // Get user's pick for this game
+      const userPick = userPicks[game.id] || null;
+      
+      gameCard.innerHTML = `
+        <div class="game-info">
+          <span class="game-kickoff">${kickoffTime}</span>
+          <span class="game-status">${isLocked ? 'Locked' : 'Open'}</span>
+        </div>
+        <div class="game-teams">
+          <div class="team-box">
+            <a href="${TEAM_LINKS[game.awayTeam] || '#'}" target="_blank" rel="noopener" class="team-name">
+              ${game.awayTeam}
+            </a>
+          </div>
+          <span class="versus">VS</span>
+          <div class="team-box">
+            <a href="${TEAM_LINKS[game.homeTeam] || '#'}" target="_blank" rel="noopener" class="team-name">
+              ${game.homeTeam}
+            </a>
+            <small><a href="${TEAM_LINKS[game.homeTeam] || '#'}" target="_blank" rel="noopener">Live updates</a></small>
+          </div>
+        </div>
+      `;
+      
+      // Add pick buttons
+      const pickButtons = document.createElement('div');
+      pickButtons.className = 'pick-buttons';
+      
+      // Away team button
+      const awayButton = document.createElement('button');
+      awayButton.className = `pick-button ${userPick === game.awayTeam ? 'selected' : ''}`;
+      awayButton.textContent = game.awayTeam;
+      awayButton.disabled = isLocked;
+      awayButton.setAttribute('data-game-id', game.id);
+      awayButton.setAttribute('data-team', game.awayTeam);
+      awayButton.addEventListener('click', handlePickSelection);
+      pickButtons.appendChild(awayButton);
+      
+      // Home team button
+      const homeButton = document.createElement('button');
+      homeButton.className = `pick-button ${userPick === game.homeTeam ? 'selected' : ''}`;
+      homeButton.textContent = game.homeTeam;
+      homeButton.disabled = isLocked;
+      homeButton.setAttribute('data-game-id', game.id);
+      homeButton.setAttribute('data-team', game.homeTeam);
+      homeButton.addEventListener('click', handlePickSelection);
+      pickButtons.appendChild(homeButton);
+      
+      gameCard.appendChild(pickButtons);
+      gamesContainer.appendChild(gameCard);
+    }
+    
+    // Format kickoff time based on user timezone
+    function formatKickoffTime(kickoff) {
+      const date = new Date(kickoff);
+      
+      if (activeUser.timezone === 'ET') {
+        // Convert to ET
+        const options = {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: 'America/New_York'
+        };
+        return new Intl.DateTimeFormat('en-US', options).format(date) + ' ET';
+      } else {
+        // Use local device time
+        const options = {
+          hour: 'numeric',
+          minute: '2-digit'
+        };
+        return new Intl.DateTimeFormat('en-US', options).format(date) + ' Local';
+      }
+    }
+    
+    // Get user picks for current week
+    function getUserPicks() {
+      const db = getLocalDB();
+      if (!db.picks[currentLeague] || 
+          !db.picks[currentLeague][currentSeason] || 
+          !db.picks[currentLeague][currentSeason][currentWeek] || 
+          !db.picks[currentLeague][currentSeason][currentWeek][activeUser.id]) {
+        return {};
+      }
+      return db.picks[currentLeague][currentSeason][currentWeek][activeUser.id];
+    }
+    
+    // Handle pick selection
+    function handlePickSelection(event) {
+      const gameId = event.target.getAttribute('data-game-id');
+      const team = event.target.getAttribute('data-team');
+      
+      // Save pick to DB
+      const db = getLocalDB();
+      
+      // Initialize structure if not present
+      if (!db.picks[currentLeague]) {
+        db.picks[currentLeague] = {};
+      }
+      
+      if (!db.picks[currentLeague][currentSeason]) {
+        db.picks[currentLeague][currentSeason] = {};
+      }
+      
+      if (!db.picks[currentLeague][currentSeason][currentWeek]) {
+        db.picks[currentLeague][currentSeason][currentWeek] = {};
+      }
+      
+      if (!db.picks[currentLeague][currentSeason][currentWeek][activeUser.id]) {
+        db.picks[currentLeague][currentSeason][currentWeek][activeUser.id] = {};
+      }
+      
+      // Check if this is a new pick
+      const firstTime = !db.picks[currentLeague][currentSeason][currentWeek][activeUser.id][gameId];
+      
+      // Save the pick
+      db.picks[currentLeague][currentSeason][currentWeek][activeUser.id][gameId] = team;
+      
+      // Award Smoove Coins (if not already awarded for this game)
+      if (firstTime) {
+        const coinKey = `${currentLeague}-${currentSeason}-${currentWeek}`;
+        
+        if (!activeUser.coinLog) {
+          activeUser.coinLog = {};
+        }
+        
+        if (!activeUser.coinLog[coinKey]) {
+          activeUser.coinLog[coinKey] = {
+            timestamp: Date.now(),
+            games: {}
+          };
+        }
+        
+        // Check if already awarded coins for this game
+        if (!activeUser.coinLog[coinKey].games[gameId]) {
+          // Award coins based on membership tier
+          const coinsToAward = activeUser.membershipTier === 'premium' ? 2 : 1;
+          activeUser.coins += coinsToAward;
+          
+          // Mark as awarded
+          activeUser.coinLog[coinKey].games[gameId] = true;
+          
+          // Update user in DB
+          db.users[activeUser.id] = activeUser;
+          
+          // Show toast notification
+          showToast(`+${coinsToAward} Smoove Coins added!`);
+        }
+      }
+      
+      // Save DB
+      localStorage.setItem(DB_NAMESPACE, JSON.stringify(db));
+      
+      // Update UI
+      renderGames();
+      updateLeaderboard();
+      updateLeaderboardPreview();
+      document.getElementById('coin-balance').textContent = activeUser.coins;
+      updateCoinLedger();
+    }
+    
+    // Setup Feedback Form
+    function setupFeedbackForm() {
+      // Clear all ratings
+      document.querySelectorAll('.star-rating .star').forEach(star => {
+        star.classList.remove('selected');
+      });
+      
+      // Clear feedback text
+      document.getElementById('feedback-text').value = '';
+      
+      // Reset feedbackRatings object
+      feedbackRatings = {
+        layout: 0,
+        picks: 0,
+        leaderboard: 0,
+        profile: 0,
+        scores: 0
+      };
+    }
+    
+    // Rate feedback category
+    function rateCategory(category, value) {
+      feedbackRatings[category] = value;
+      
+      // Update UI
+      const stars = document.querySelectorAll(`.star-rating[data-category="${category}"] .star`);
+      stars.forEach(star => {
+        const starValue = parseInt(star.getAttribute('data-value'));
+        if (starValue <= value) {
+          star.classList.add('selected');
+        } else {
+          star.classList.remove('selected');
+        }
+      });
+    }
+    
+    // Submit feedback
+    function submitFeedback() {
+      // Check if all categories are rated
+      const categories = Object.keys(feedbackRatings);
+      const unratedCategories = categories.filter(cat => feedbackRatings[cat] === 0);
+      
+      if (unratedCategories.length > 0) {
+        showToast('Please rate all categories before submitting');
+        return;
+      }
+      
+      // Get feedback text
+      const feedbackText = document.getElementById('feedback-text').value;
+      
+      // Create feedback object
+      const feedback = {
+        userId: activeUser.id,
+        displayName: activeUser.displayName,
+        email: activeUser.email,
+        ratings: { ...feedbackRatings },
+        feedback: feedbackText,
+        timestamp: new Date().toISOString()
+      };
+      
+      // Save to DB
+      const db = getLocalDB();
+      if (!db.feedback) {
+        db.feedback = [];
+      }
+      db.feedback.push(feedback);
+      localStorage.setItem(DB_NAMESPACE, JSON.stringify(db));
+      
+      // Show success message
+      showToast('Feedback submitted successfully! Thank you.');
+      
+      // Reset form
+      setupFeedbackForm();
+      
+      // Go back to lounge
+      setTimeout(() => {
+        showSection('hub');
+      }, 1500);
+    }
+    
+    // PDF Viewer Functions
+    function openPdfViewer(pdfType) {
+      let pdfUrl = '';
+      let title = '';
+      
+      switch (pdfType) {
+        case 'rules':
+          pdfUrl = PDF_RULES_URL;
+          title = 'Official Rules';
+          break;
+        case 'coins':
+          pdfUrl = PDF_COINS_URL;
+          title = 'Smoove Coins Whitepaper';
+          break;
+        case 'investor':
+          pdfUrl = PDF_INVEST_URL;
+          title = 'Investor Packet';
+          break;
+        default:
+          return;
+      }
+      
+      // Set modal content
+      document.getElementById('pdf-modal-title').textContent = title;
+      document.getElementById('pdf-modal-frame').src = pdfUrl;
+      document.getElementById('pdf-download-link').href = pdfUrl;
+      
+      // Show modal
+      document.getElementById('pdf-modal').style.display = 'flex';
+      setTimeout(() => {
+        document.getElementById('pdf-modal').classList.add('show');
+      }, 10);
+    }
+    
+    function closePdfModal() {
+      document.getElementById('pdf-modal').classList.remove('show');
+      setTimeout(() => {
+        document.getElementById('pdf-modal').style.display = 'none';
+      }, 300);
+    }
+    
+    // Show toast notification
+    function showToast(message, duration = 3000) {
+      const toastElement = document.getElementById('toast');
+      toastElement.textContent = message;
+      toastElement.style.transform = 'translateY(0)';
+      toastElement.style.opacity = '1';
+      
+      setTimeout(() => {
+        toastElement.style.transform = 'translateY(100px)';
+        toastElement.style.opacity = '0';
+      }, duration);
+    }
+    
+    // Initialize the app when the DOM is fully loaded
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
